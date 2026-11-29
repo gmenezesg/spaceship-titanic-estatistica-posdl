@@ -64,11 +64,10 @@ Como transformar um conjunto bruto de dados com valores ausentes, tipos heterog�
    - Realizou-se teste formal de sensibilidade comparando as proporções pré e pós-imputação pela moda condicional/geral. A variação máxima observada foi de apenas **0,64 ponto percentual**, provando a preservação da estrutura populacional.
    - Variáveis numéricas de consumo (`RoomService`, `FoodCourt`, `ShoppingMall`, `Spa`, `VRDeck`) foram imputadas pela mediana condicional (priorizando `CryoSleep=True` $\rightarrow 0$), já que passageiros em criossono estão fisicamente confinados e não consomem a bordo.
 3. **Engenharia de Atributos Derivados:**
-   - `PassengerId` ($gggg\_pp$): Decomposto em `GroupId` (identificador da família/grupo) e `GroupSize` (tamanho do grupo). Criação da flag binária `IsAlone` (grupo unitário vs acompanhado).
-   - `Cabin` ($Deck/Num/Side$): Decomposto em `Deck` (conveses A a G e T), `CabinNum` (número da cabine) e `Side` (bombordo `P` vs boreste `S`).
+   - `PassengerId` ($gggg\_pp$): Decomposto em `Group` (identificador da família/grupo) e `GroupSize` (tamanho do grupo). Criação da flag binária `IsAlone` (grupo unitário vs acompanhado).
+   - `Cabin` ($Deck/Num/Side$): Decomposto em `CabinDeck` (conveses A a G e T), `CabinNum` (número da cabine) e `CabinSide` (bombordo `P` vs boreste `S`).
    - `TotalSpend`: Soma vetorial das 5 comodidades pagas (`RoomService + FoodCourt + ShoppingMall + Spa + VRDeck`).
-   - `HasSpended`: Indicador booleano de gasto nulo vs positivo.
-   - `AgeGroup`: Categorização etária em faixas (0–12 Criança, 13–17 Adolescente, 18–25 Jovem Adulto, 26–35 Adulto Jovem, 36–50 Meia-idade, 51+ Sênior).
+   - `HasSpent`: Indicador booleano de gasto nulo vs positivo, totalizando as 22 colunas efetivas da base tratada.
 4. **Governança de Outliers:** Nenhum outlier de despesa foi excluído arbitrariamente. Passageiros de alta renda em suítes de luxo fazem parte da população legítima da nave; a modelagem posterior é quem deve adotar transformações logarítmicas ou métodos robustos a caudas pesadas.
 
 #### Números Canônicos do Capítulo 1
@@ -94,28 +93,28 @@ Quais são as características sociodemográficas, espaciais e econômicas dos p
 #### Método e Decisões Técnicas
 1. **Medidas de Tendência Central e Dispersão:** Avaliação sistemática de média, desvio-padrão, mediana, intervalo interquartil (IQR), assimetria (*skewness*) e curtose para todas as variáveis quantitativas.
 2. **Análise de Frequências Categóricas:** Tabulação cruzada de proporções relativas e taxas de transporte estratificadas por cabine, planeta e status biológico.
-3. **Constatação da Zero-Inflação de Gastos:** Identificação de que a distribuição de despesas não pode ser resumida pela média aritmética convencional, sob pena de conclusões errôneas de negócio.
+3. **Constatação da Zero-Inflação de Gastos:** Identificação de que o gasto típico de despesas não pode ser resumido apenas pela média aritmética convencional, exigindo distinção entre gasto médio (comparado por Welch) e gasto típico (mediana e IQR).
 
 #### Números Canônicos do Capítulo 2
 - **Taxa Global de Transporte:** **50,36%** (4.378 transportados de 8.693).
 - **O Fenômeno do Criossono (`CryoSleep`):**
-  * Em criossono: **81,47%** de transporte (2.483 transportados / 3.048 passageiros).
-  * Acordados: **32,82%** de transporte (1.789 transportados / 5.451 passageiros).
-  * Razão de chances bruta aparente $> 9\times$.
+  * Em criossono: **81,47%** de transporte (2.554 transportados / 3.135 passageiros).
+  * Acordados: **32,82%** de transporte (1.824 transportados / 5.558 passageiros).
+  * Razão de chances bruta aparente $\approx 9,0\times$.
 - **Planeta de Origem (`HomePlanet`):**
-  * Europa: **66,05%** de transporte (1.439 / 2.179).
-  * Marte: **52,44%** de transporte (930 / 1.773).
-  * Terra: **42,33%** de transporte (1.987 / 4.693).
+  * Europa: **66,05%** de transporte (1.436 / 2.174).
+  * Marte: **52,44%** de transporte (946 / 1.804).
+  * Terra: **42,33%** de transporte (1.996 / 4.715).
 - **Destino (`Destination`):** 55 Cancri e (61,00%), PSO J318.5-22 (50,38%), TRAPPIST-1e (47,12%).
 - **Perfil de Despesas (`TotalSpend`):**
   * **41,92%** de todos os passageiros gastaram exatamente **US$ 0,00** a bordo.
   * Assimetria da distribuição de despesas brutas: **4,40** (fortíssima cauda à direita).
   * Mediana dos transportados: **US$ 0,00** (devido à dominância do criossono).
   * Mediana dos não-transportados: **US$ 907,00**.
-  * Médias brutas (infladas): US$ 994,00 (transportados) vs US$ 1.954,00 (não-transportados).
+  * Médias brutas: **US$ 891,15** (transportados) vs **US$ 2.011,89** (não-transportados); média global de **US$ 1.447,46**.
 
 #### Pontos de Atenção para a Validação Cruzada (Luciana reexplica Helton)
-- *Por que a média de gastos é uma armadilha?* A média de ~US$ 1.480 mascara o fato de que mais de 40% da tripulação não gastou um único centavo. A mediana e o IQR são os parâmetros estatísticos honestos para a tomada de decisão.
+- *Por que a média de gastos isolada pode enganar?* A média global de **US$ 1.447,46** é puxada pela cauda superior enquanto 41,92% dos passageiros não gastaram um único centavo. Zeros e caudas pesadas não proíbem comparar médias (como faz o teste $t$ de Welch para o gasto médio), mas exigem distinguir o **gasto médio** do **gasto típico** (descrito pela mediana e pelo IQR).
 - *Qual o padrão nos decks?* Decks B e C (onde predominam passageiros de Europa) apresentam taxas de transporte superiores a 70%, enquanto conveses inferiores (Deck E, F e G) apresentam menores índices.
 
 ---
@@ -177,13 +176,13 @@ As discrepâncias observadas entre passageiros transportados e não-transportado
   * **$V$ de Cramér = 0,197** (associação moderada a forte).
 - **Deck de Cabine $\times$ Transporte:**
   * $\chi^2 = 389,01$ (graus de liberdade = 7, $p < 10^{-15}$), $V = 0,212$.
-- **Despesas (`log1p(TotalSpend)`) entre Transportados e Não-Transportados:**
-  * Teste de Levene: $W = 1.488,4, p < 10^{-15}$ (rejeição categórica de homocedasticidade).
-  * Teste $t$ de Welch: $t = 18,94$ ($p < 10^{-15}$).
-  * Tamanho de efeito: $d\text{ de Cohen} = 0,407$ (efeito moderado: quem não foi transportado gastou substancialmente mais).
-- **Despesas (`log1p(TotalSpend)`) por Planeta de Origem:**
-  * Razão de variâncias intergrupos ultrapassa $37\times$.
-  * ANOVA de Welch: $F = 407,57$ ($p < 10^{-15}$).
+- **Despesas (`TotalSpend` bruto) entre Transportados e Não-Transportados:**
+  * Teste de Levene (Brown-Forsythe): $W = 131,36, p < 10^{-15}$ (rejeição categórica de homocedasticidade).
+  * Teste $t$ de Welch (escala bruta): $t = 18,94$ ($p < 10^{-15}$; na escala `log1p(TotalSpend)`, $|t| \approx 49,58$).
+  * Tamanho de efeito: $d\text{ de Cohen} = 0,407$ (efeito pequeno/moderado: quem não foi transportado gastou substancialmente mais).
+- **Despesas (`TotalSpend` bruto) por Planeta de Origem:**
+  * Razão de variâncias intergrupos ultrapassa $37\times$ na escala bruta (Europa vs Terra).
+  * ANOVA de Welch (escala bruta): $F = 407,57$ ($p < 10^{-15}$).
   * Tamanho de efeito: $\eta^2 = 0,171$ (17,1% da variância de gastos explicada pela origem).
   * Pós-hoc Games-Howell: Todas as comparações pareadas (Europa-Terra, Europa-Marte, Marte-Terra) são estatisticamente distintas com $p < 10^{-6}$. Europa apresenta o maior nível de consumo a bordo.
 
@@ -209,19 +208,19 @@ Como as variáveis preditoras se correlacionam mutuamente e qual a capacidade pr
    - Divisão estratificada e reprodutível treino/teste ($80\% / 20\%$, semente 42).
    - Padronização de numéricas e One-Hot Encoding de variáveis categóricas.
    - Avaliação rigorosa com matriz de confusão, Curva ROC ($AUC$), Precision-Recall ($AP$), F1-Score, Sensibilidade (Recall) e Especificidade.
-   - Comparação contra baseline ingênuo (*Dummy Classifier* que prevê a classe majoritária).
+   - Comparação contra baselines ingênuos (*Dummy Classifier* majoritário e estratificado).
 
 #### Números Canônicos do Capítulo 5
-- **Regressão Linear para Consumo:** $R^2 = 0,314$ (as variáveis explicam 31,4% da variabilidade dos gastos a bordo; idade, planeta e deck são os maiores coeficientes positivos).
+- **Regressão Linear para Consumo (`log1p(TotalSpend)`):** $R^2 = 0,257$ e $R^2_{\text{ajustado}} = 0,256$ (as variáveis explicam 25,7% da variabilidade dos gastos em escala logarítmica; idade, planeta e deck são os principais preditores).
 - **Regressão Logística (Desempenho no Teste, $n=1.739$):**
-  * Baseline ingênuo: Acurácia de **50,36%** (sem poder discriminativo, $AUC = 0,500$).
-  * **Acurácia:** **77,9%** (+27,5 pontos percentuais sobre o baseline).
+  * Baselines ingênuos: Majoritário (`most_frequent`) com acurácia de **50,4%** (50,37%, $AUC = 0,500$) e estratificado (`stratified`) com acurácia de **52,4%** (52,39%, $AUC = 0,524$).
+  * **Acurácia:** **77,9%** (+25,5 pontos percentuais sobre o baseline estratificado de 52,4% e +27,5 p.p. sobre o majoritário).
   * **ROC-AUC:** **0,862** (excelente capacidade de ordenação de risco).
   * **Average Precision (PR-AUC):** **0,880**.
   * **Precisão:** **77,2%** | **Recall (Sensibilidade):** **79,6%** | **F1-Score:** **78,4%**.
   * **Especificidade:** **76,1%**.
 - **Interpretação dos Coeficientes (Odds Ratios):**
-  * `CryoSleep`: Maior coeficiente positivo com folga ($OR > 8,5$). Estar em criossono multiplica a chance de ser transportado por mais de oito vezes, controlando por todas as demais variáveis.
+  * `CryoSleep`: Forte coeficiente positivo ajustado ($OR = 3,21$; IC 95%: $[2,61;\ 3,94]$). Estar em criossono mais que triplica a chance de ser transportado, controlando por todas as demais variáveis.
   * Consumo em amenidades (`Spa`, `VRDeck`, `RoomService`): Coeficientes logísticos negativos expressivos.
   * `HomePlanet_Earth`: Coeficiente negativo relativo à Europa.
 
@@ -236,9 +235,9 @@ Como as variáveis preditoras se correlacionam mutuamente e qual a capacidade pr
 - **Documento Técnico:** `docs/conclusoes/06_conclusoes_recomendacoes.md`
 
 #### As Três Conclusões Cardeais para o Cliente
-1. **O Criossono é o epicentro do fenômeno:** 81,47% de transporte em cápsulas contra 32,82% em cabines comuns. A hipótese física sugere que os sistemas das câmaras de estase entraram em ressonância com a anomalia ou que passageiros isolados em cápsulas não puderam reagir às manobras de emergência da nave.
-2. **Origem e localização física estão conectadas:** Passageiros de Europa (66,05%) e decks intermediários/altos (B e C) sofreram impacto desproporcional. A demografia está colinear à planta estrutural da nave.
-3. **Consumo a bordo é uma falsa pista se analisado isoladamente:** Não é o ato de gastar dinheiro que "protege" o passageiro; passageiros acordados gastam porque estão circulando nas áreas de convivência (decks inferiores), onde o transporte foi estatisticamente menor.
+1. **O Criossono é o principal fator associado ao fenômeno:** 81,47% de transporte em cápsulas contra 32,82% entre acordados. Por se tratar de análise estritamente observacional, o estudo não identifica o mecanismo físico subjacente (hipóteses operacionais ou físicas não são testadas pelos dados disponíveis), mas evidencia o contraste mais forte para priorização de auditoria.
+2. **Origem e localização física estão conectadas:** Passageiros de Europa (66,05%) e decks B e C apresentaram maior proporção de transporte, refletindo forte associação entre perfil demográfico e distribuição por convés na nave.
+3. **Consumo a bordo requer leitura conjunta com criossono:** A associação negativa univariada entre gasto e transporte reflete em grande parte o fato de passageiros em criossono não consumirem a bordo (gasto zero); nos modelos ajustados, a relação varia conforme a amenidade analisada (`Spa`/`VRDeck`/`RoomService` negativos vs `FoodCourt`/`ShoppingMall` positivos).
 
 #### Limitações e Cautelas Imperativas
 - **Natureza Estritamente Observacional:** Associação estatística não implica causalidade. Não se pode afirmar que o criossono causou a anomalia.
@@ -266,13 +265,13 @@ Como as variáveis preditoras se correlacionam mutuamente e qual a capacidade pr
 | **Taxa Global de Transporte** | **50,36%** (4.378) | Classes equilibradas (não requer balanceamento artificial) | Cap. 2 / `02_descritiva` |
 | **Transporte em Criossono** | **81,47%** vs **32,82%** | Maior contraste univariado de todo o estudo | Cap. 2 / `02_descritiva` |
 | **Taxa Europa / Marte / Terra** | **66,05% / 52,44% / 42,33%** | Forte estratificação de desfecho por planeta natal | Cap. 2 / `02_descritiva` |
-| **Taxa de Gastos Nulos** | **41,92%** (3.644) | Exige análise por mediana e proíbe média cega | Cap. 2 e 3 / `02_descritiva` |
+| **Taxa de Gastos Nulos** | **41,92%** (3.644) | Exige distinguir gasto médio (Welch) de gasto típico (mediana) | Cap. 2 e 3 / `02_descritiva` |
 | **Shapiro-Wilk Idade (`Age`)** | $W = 0,980$ ($D = 0,076$) | Aproximadamente Normal no corpo central | Cap. 3 / `03_distribuicoes` |
 | **Associação Criossono ($\chi^2$)** | $\chi^2 = 1.897,71$ ($V = 0,467$) | Associação de grande magnitude ($p < 10^{-15}$) | Cap. 4 / `04_hipoteses` |
 | **Associação Planeta ($\chi^2$)** | $\chi^2 = 338,82$ ($V = 0,197$) | Associação de moderada a forte magnitude | Cap. 4 / `04_hipoteses` |
-| **Diferença Gastos ($t$ Welch)** | $t = 18,94$ ($d = 0,407$) | Não-transportados gastam mais (efeito médio) | Cap. 4 / `04_hipoteses` |
-| **ANOVA Welch Planeta Gastos** | $F = 407,57$ ($\eta^2 = 0,171$) | Origem explica 17,1% da variação de consumo | Cap. 4 / `04_hipoteses` |
-| **Acurácia Regressão Logística** | **77,9%** | +27,5 p.p. superior ao baseline majoritário | Cap. 5 / `05_modelagem` |
+| **Diferença Gastos ($t$ Welch bruto)** | $t = 18,94$ ($d = 0,407$) | Não-transportados gastam mais em média (US$ 2.011,89 vs US$ 891,15) | Cap. 4 / `04_hipoteses` |
+| **ANOVA Welch Planeta (bruto)** | $F = 407,57$ ($\eta^2 = 0,171$) | Origem explica 17,1% da variação de consumo bruto | Cap. 4 / `04_hipoteses` |
+| **Acurácia Regressão Logística** | **77,9%** | +25,5 p.p. sobre o baseline estratificado (52,4%) | Cap. 5 / `05_modelagem` |
 | **ROC-AUC Modelo Logístico** | **0,862** | Elevado poder discriminativo para triagem | Cap. 5 / `05_modelagem` |
 
 ---
