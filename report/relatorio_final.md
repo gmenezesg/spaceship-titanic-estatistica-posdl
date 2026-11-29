@@ -88,7 +88,7 @@ A composição qualitativa da tripulação está sintetizada na Tabela T1 (selec
 | **`IsAlone`** | Grupo Familiar (`False`)| 3.888 | 44,73% | 56,69% |
 | | Solitário (`True`) | 4.805 | 55,27% | 45,24% |
 
-A análise da distribuição etária revela uma tripulação prioritariamente jovem: média de **$28{,}8$ anos** e mediana de **$27{,}0$ anos**, com desvio-padrão de $14{,}4$ anos e amplitude interquartil de $18{,}0$ anos ($Q_1 = 19, Q_3 = 37$). Nota-se uma assimetria positiva moderada ($0{,}43$) impulsionada pela presença de passageiros idosos de até 79 anos e por uma concentração atípica de 806 crianças com até 12 anos ($9{,}27\%$ da base), incluindo 178 lactentes com idade registrada zero.
+A análise da distribuição etária revela uma tripulação prioritariamente jovem: média de **$28{,}8$ anos** e mediana de **$27{,}0$ anos**, com desvio-padrão de $14{,}4$ anos e amplitude interquartil de $17{,}0$ anos ($Q_1 = 20, Q_3 = 37$). Nota-se uma assimetria positiva moderada ($0{,}43$) impulsionada pela presença de passageiros idosos de até 79 anos e por uma concentração atípica de 806 crianças com até 12 anos ($9{,}27\%$ da base), incluindo 178 lactentes com idade registrada zero.
 
 A Figura 1 compara as taxas de transporte por planeta.
 
@@ -254,13 +254,13 @@ Avaliou-se a estrutura de correlação entre as 8 variáveis numéricas contínu
 
 | Par de Variáveis Analisado | Pearson ($r$) | Spearman ($\rho$) | Interpretação Metodológica |
 | :--- | :---: | :---: | :--- |
-| `FoodCourt` $\times$ `TotalSpend` | **$0{,}75$** | **$0{,}67$** | Associação descritiva na base completa. |
-| `VRDeck` $\times$ `TotalSpend` | $0{,}57$ | $0{,}59$ | Associação descritiva na base completa. |
-| `Spa` $\times$ `TotalSpend` | $0{,}56$ | $0{,}57$ | Associação descritiva na base completa. |
+| `FoodCourt` $\times$ `TotalSpend` | **$0{,}74$** | **$0{,}67$** | Associação descritiva na base completa. |
+| `VRDeck` $\times$ `TotalSpend` | $0{,}59$ | $0{,}64$ | Associação descritiva na base completa. |
+| `Spa` $\times$ `TotalSpend` | $0{,}59$ | $0{,}67$ | Associação descritiva na base completa. |
 | `FoodCourt` $\times$ `VRDeck` | $0{,}23$ | **$0{,}52$** | Associação descritiva na base completa. |
-| `FoodCourt` $\times$ `Spa` | $0,22$ | **$0{,}49$** | Associação descritiva na base completa. |
-| `Age` $\times$ `GroupSize` | **$-0{,}19$** | **$-0{,}18$** | Associação descritiva na base completa. |
-| `Age` $\times$ `TotalSpend` | $+0{,}11$ | $+0{,}13$ | Associação descritiva na base completa. |
+| `FoodCourt` $\times$ `Spa` | $0{,}22$ | **$0{,}49$** | Associação descritiva na base completa. |
+| `Age` $\times$ `GroupSize` | **$-0{,}18$** | **$-0{,}15$** | Associação descritiva na base completa. |
+| `Age` $\times$ `TotalSpend` | $+0{,}19$ | $+0{,}26$ | Associação descritiva na base completa. |
 
 O notebook 05 mostra que as associações entre serviços mudam ao restringir a análise a quem gastou. Os zeros compartilhados podem influenciar as correlações da amostra completa.
 
@@ -283,8 +283,8 @@ A tabela compara a logística com o classificador ingênuo estratificado no test
 | Métrica de Desempenho | Baseline Estratificado | Modelo Logístico Proposto | Diferença observada |
 | :--- | :---: | :---: | :---: |
 | **Acurácia Global (*Accuracy*)** | $52{,}4\%$ | **$77{,}9\%$** | **$+25{,}5$ pontos percentuais** |
-| **Área sob a Curva ROC (ROC-AUC)** | $0{,}524$ | **$0{,}862$** | **$+0{,}338$ ** |
-| **F1 da classe positiva** | $0{,}525$ | **$0{,}784$** | **$+0{,}259$ ** |
+| **Área sob a Curva ROC (ROC-AUC)** | $0{,}524$ | **$0{,}862$** | **$+0{,}338$** |
+| **F1 da classe positiva** | $0{,}525$ | **$0{,}784$** | **$+0{,}259$** |
 | **Sensibilidade / Revocação (*Recall*)** | $0{,}523$ | **$0{,}796$** | $+0{,}273$  |
 | **Precisão (*Precision*)** | $0{,}528$ | **$0{,}772$** | $+0{,}244$  |
 
@@ -330,11 +330,11 @@ Criossono, origem e cabine estão associados às taxas de transporte na base tra
 - **Generalização e decisão.** As métricas de teste não têm intervalos de incerteza, avaliação em novos grupos ou validação externa. A ROC-AUC mede discriminação. A calibração das probabilidades e a escolha de outro limiar exigem avaliação própria.
 - **Especificação e sobreposição.** A linearidade no logito para termos numéricos foi assumida. Grupos raros e a concentração de origens em determinados conveses limitam a interpretação dos ORs ajustados.
 
-### 8.4. Próximos Passos na Governança do Projeto
-A conclusão do presente relatório técnico consolidado (**`KAN-39`**) desbloqueia a etapa subsequente de governança:
-- **`KAN-40` — Revisão de Coerência Metodológica:** A cargo de **Luciana Almeida** (com co-revisão de Daniela Amaro e Renatta Batista), cujo objetivo é auditar o alinhamento cruzado entre as premissas de distribuições (Seção 5), a adequação dos testes inferenciais (Seção 6) e as conclusões interpretativas aqui formuladas.
-- **`KAN-41` — Validação Numérica Cruzada:** Conduzida por **Daniela Amaro**, conferindo cada número, percentagem e intervalo de confiança deste relatório contra a saída de execução limpa do notebook consolidado mestre (`notebooks/00_projeto_final_estatistica.ipynb`).
-- **`KAN-42` e `KAN-43` — Diagramação em PDF e Empacotamento Final:** Geração do documento oficial paginado em PDF para submissão à banca examinadora da Pós-Graduação em Deep Learning do CIn/UFPE.
+### 8.4. Revisões de Governança e Etapas Finais
+O relatório técnico consolidado (**`KAN-39`**) passou pelas seguintes etapas de revisão:
+- **`KAN-40` — Revisão de Coerência Metodológica (concluída):** Conduzida por **Luciana Almeida** e concluída em 13 de novembro de 2026. A revisão conferiu o alinhamento entre as premissas de distribuições (Seção 5), a adequação dos testes inferenciais (Seção 6) e as conclusões interpretativas, e os ajustes resultantes foram incorporados a este relatório.
+- **`KAN-41` — Validação Numérica Cruzada (em andamento):** Conduzida por **Daniela Amaro**. A conferência individual de 13 de novembro de 2026 confrontou os números do relatório com a base tratada e as saídas dos notebooks. As divergências identificadas nessa conferência e na conferência posterior de 29 de novembro de 2026 foram corrigidas neste relatório. **A sessão de validação conjunta com os cinco integrantes, prevista para encerrar o checklist do `KAN-41`, ainda não tem confirmação registrada.**
+- **`KAN-42` e `KAN-43` — PDF Final e Empacotamento:** O documento paginado em PDF depende da aprovação unânime do grupo, e o pacote final de entrega à banca examinadora da Pós-Graduação em Deep Learning do CIn/UFPE será montado em seguida.
 
 ---
 
